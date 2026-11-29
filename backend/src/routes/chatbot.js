@@ -17,7 +17,6 @@ export function criarRotasChatbot(dependencias) {
       });
       return res.json({ resposta });
     } catch (erro) {
-      console.error('Erro no chatbot:', erro);
       const indisponivel = erro instanceof Error && erro.status === 503;
       const limiteExcedido = erro instanceof Error && erro.status === 429;
       if (limiteExcedido) {

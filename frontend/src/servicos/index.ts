@@ -43,6 +43,12 @@ async function requisicaoApi<T>(rota: string, opcoes: RequestInit = {}, base = e
     throw erro
   }
   if (!resposta.ok) {
+    if (resposta.status === 401) {
+      sessionStorage.removeItem('sessao')
+      if (!window.location.pathname.startsWith('/publico') && window.location.pathname !== '/login') {
+        window.location.replace('/login')
+      }
+    }
     const erro = new Error(corpo.mensagem ?? 'NÃ£o foi possÃ­vel concluir a operaÃ§Ã£o.') as Error & { status?: number }
     erro.status = resposta.status
     ;(erro as Error & { detalhes?: unknown }).detalhes = (corpo as { detalhes?: unknown }).detalhes

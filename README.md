@@ -108,6 +108,10 @@ curl http://localhost:3000/v1/eventos \
   -H "Authorization: Bearer SEU_TOKEN_JWT"
 ```
 
+## Segurança e dados pessoais
+
+Consulte [a política técnica de LGPD](backend/docs/lgpd.md) para bases de uso, retenção e direitos dos titulares.
+
 ## Licença
 
 O pacote do backend declara a licença ISC em `backend/package.json`. Não há um arquivo de licença para o repositório completo.

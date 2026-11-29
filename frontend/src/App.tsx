@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   Building2, CalendarDays, ChevronLeft, ChevronRight, Headphones,
@@ -79,7 +79,11 @@ function App() {
   const [recolhida, setRecolhida] = useState(false)
   const sessao = useSelector((estado: RootState) => estado.autenticacao)
   const dispatch = useDispatch<AppDispatch>()
-  window.onpopstate = () => setRota(window.location.pathname)
+  useEffect(() => {
+    const atualizarRota = () => setRota(window.location.pathname)
+    window.addEventListener('popstate', atualizarRota)
+    return () => window.removeEventListener('popstate', atualizarRota)
+  }, [])
   if (rota === '/login') return <Acesso mensagemSucesso={mensagemSucesso} aoIniciarEnvio={() => setMensagemSucesso('')} />
   if (rota === '/cadastro') return <Acesso cadastro aoIniciarEnvio={() => setMensagemSucesso('')} aoCadastrar={() => { setMensagemSucesso('Cadastro realizado com sucesso. Você já pode entrar com o e-mail do gestor.'); window.history.pushState({}, '', '/login'); setRota('/login') }} />
   const partesRotaPublica = rota.split('/')
