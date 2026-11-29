@@ -49,3 +49,9 @@ export const esquemaListarEventos = z.object({
     'O período informado é inválido.',
   ),
 });
+
+export const esquemaDashboard = z.object({
+  corpo: z.object({}),
+  parametros: z.object({}),
+  consulta: z.object({}),
+});

@@ -1,4 +1,4 @@
-import type { ClienteParaVenda, DadosCompraPublica, DadosEstabelecimento, DadosEvento, DadosTipoIngresso, DadosVenda, Estabelecimento, EstabelecimentoPublico, Evento, EventoPublico, LoteIngressoPublico, RespostaCheckin, RespostaCompraPublica, RespostaEventos, RespostaListaCheckin, RespostaVenda, ResultadoImportacaoConsumo, ResumoConsumoEvento, TipoIngresso, UsuarioAutenticado } from '../tipos'
+import type { ClienteParaVenda, DadosCompraPublica, DadosEstabelecimento, DadosEvento, DadosTipoIngresso, DadosVenda, Estabelecimento, EstabelecimentoPublico, Evento, EventoPublico, IndicadoresDashboard, LoteIngressoPublico, RespostaCheckin, RespostaCompraPublica, RespostaEventos, RespostaListaCheckin, RespostaVenda, ResultadoImportacaoConsumo, ResumoConsumoEvento, TipoIngresso, UsuarioAutenticado } from '../tipos'
 
 const enderecoApi = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/v1'
 
@@ -202,6 +202,10 @@ export async function importarVendasConsumo(arquivo: File): Promise<ResultadoImp
  */
 export function obterResumoConsumoEvento(eventoId: number): Promise<ResumoConsumoEvento> {
   return requisicaoApi<ResumoConsumoEvento>(`/eventos/${eventoId}/consumo/resumo`)
+}
+
+export function obterIndicadoresDashboard(): Promise<IndicadoresDashboard> {
+  return requisicaoApi<IndicadoresDashboard>('/eventos/dashboard/indicadores')
 }
 
 export function realizarCheckin(eventoId: number, codigoIngresso: string): Promise<RespostaCheckin> {

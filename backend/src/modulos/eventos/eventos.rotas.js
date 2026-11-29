@@ -4,6 +4,7 @@ import { validar } from '../../middlewares/validacao.js';
 import {
   esquemaAtualizarEvento,
   esquemaCriarEvento,
+  esquemaDashboard,
   esquemaIdEvento,
   esquemaListarEventos,
 } from './eventos.esquemas.js';
@@ -13,6 +14,7 @@ export function criarRotasEventos(dependencias) {
   const router = express.Router();
   const controlador = criarControladorEventos(dependencias);
   router.get('/ativos', validar(esquemaListarEventos.pick({ corpo: true, parametros: true })), controlador.ativos);
+  router.get('/dashboard/indicadores', exigirPerfil('GESTOR'), validar(esquemaDashboard), controlador.indicadoresDashboard);
   router.get('/', validar(esquemaListarEventos), controlador.listar);
   router.get('/:id/consumo/resumo', exigirPerfil('GESTOR'), validar(esquemaIdEvento), controlador.resumoConsumo);
   router.get('/:id', validar(esquemaIdEvento), controlador.obter);

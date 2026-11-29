@@ -183,6 +183,14 @@ export type ResumoConsumoEvento = {
   ticketMedioGeral: string | null
 }
 
+export type IndicadoresDashboard = {
+  faturamentoTotal: string
+  taxaOcupacao: number
+  taxaCheckin: number
+  ticketMedioPresente: string
+  taxaEstorno: number
+}
+
 export type ResultadoImportacaoConsumo = {
   total: number
   criadas: number
