@@ -1,6 +1,6 @@
 import type { ClienteParaVenda, DadosCompraPublica, DadosEstabelecimento, DadosEvento, DadosTipoIngresso, DadosVenda, Estabelecimento, EstabelecimentoPublico, Evento, EventoPublico, IndicadoresDashboard, LoteIngressoPublico, RespostaCheckin, RespostaCompraPublica, RespostaEventos, RespostaListaCheckin, RespostaVenda, ResultadoImportacaoConsumo, ResumoConsumoEvento, TipoIngresso, UsuarioAutenticado } from '../tipos'
 
-const enderecoApi = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/v1'
+const enderecoApi = `${(import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '')}/v1`
 
 type EventoApi = Omit<Evento, 'esgotado'> & {
   esgotado?: boolean

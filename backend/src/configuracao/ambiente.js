@@ -17,7 +17,10 @@ const esquemaAmbiente = z.object({
  * @throws {Error} Quando alguma variável estiver ausente ou inválida.
  */
 export function lerConfiguracao(variaveis = process.env) {
-  const resultado = esquemaAmbiente.safeParse(variaveis);
+  const resultado = esquemaAmbiente.safeParse({
+    ...variaveis,
+    PORTA: variaveis.PORT ?? variaveis.PORTA,
+  });
 
   if (!resultado.success) {
     const mensagens = resultado.error.issues
