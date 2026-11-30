@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "node --watch --env-file=.env src/servidor.js",
     "start": "prisma migrate deploy && node src/servidor.js",
+    "seed": "node prisma/seed.js",
     "test": "node --test"
   },
   "keywords": [],

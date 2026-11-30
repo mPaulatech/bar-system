@@ -1,6 +1,9 @@
-import type { ClienteParaVenda, DadosCompraPublica, DadosEstabelecimento, DadosEvento, DadosTipoIngresso, DadosVenda, Estabelecimento, EstabelecimentoPublico, Evento, EventoPublico, IndicadoresDashboard, LoteIngressoPublico, RespostaCheckin, RespostaCompraPublica, RespostaEventos, RespostaListaCheckin, RespostaVenda, ResultadoImportacaoConsumo, ResumoConsumoEvento, TipoIngresso, UsuarioAutenticado } from '../tipos'
+import type { ClienteParaVenda, DadosCompraPublica, DadosEstabelecimento, DadosEvento, DadosTipoIngresso, DadosVenda, Estabelecimento, EstabelecimentoPublico, Evento, EventoPublico, IndicadoresDashboard, LoteIngressoPublico, RespostaCheckin, RespostaCompraPublica, RespostaEventos, RespostaListaCheckin, RespostaListaClientes, RespostaVenda, ResultadoImportacaoConsumo, ResumoConsumoEvento, TipoIngresso, UsuarioAutenticado } from '../tipos'
 
-const enderecoApi = `${(import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '')}/v1`
+const baseApi = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000')
+  .replace(/\/+$/, '')
+  .replace(/\/v1$/, '')
+const enderecoApi = `${baseApi}/v1`
 
 type EventoApi = Omit<Evento, 'esgotado'> & {
   esgotado?: boolean
@@ -94,6 +97,12 @@ async function requisicaoPublica<T>(rota: string, opcoes: RequestInit = {}): Pro
     throw erro
   }
   return corpo
+}
+
+export function listarClientes(pagina = 1, limite = 20, nome = ''): Promise<RespostaListaClientes> {
+  const consulta = new URLSearchParams({ pagina: String(pagina), limite: String(limite) })
+  if (nome.trim()) consulta.set('nome', nome.trim())
+  return requisicaoApi<RespostaListaClientes>(`/clientes?${consulta.toString()}`)
 }
 
 export function obterEstabelecimentoPublico(identificadorPublico: string): Promise<EstabelecimentoPublico> {

@@ -63,6 +63,22 @@ export type ClienteParaVenda = {
   email: string
 }
 
+export type Cliente = {
+  id: number
+  nome: string
+  cpf: string
+  email: string | null
+  dataNascimento: string | null
+}
+
+export type RespostaListaClientes = {
+  dados: Cliente[]
+  pagina: number
+  limite: number
+  total: number
+  totalPaginas: number
+}
+
 export type Venda = {
   id: number
   codigoIngresso: string

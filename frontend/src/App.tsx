@@ -2,10 +2,11 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   Building2, CalendarDays, ChevronLeft, ChevronRight, Headphones,
-  LayoutDashboard, LogIn, LogOut, MessageCircle, ShoppingCart,
+  LayoutDashboard, LogIn, LogOut, MessageCircle, ShoppingCart, Users,
 } from 'lucide-react'
 import Checkin from './pages/Checkin'
 import Chatbot from './pages/Chatbot'
+import Clientes from './pages/Clientes'
 import PaginaEstabelecimento from './pages/Estabelecimento'
 import Eventos from './pages/Eventos'
 import Pdv from './pages/Pdv'
@@ -92,22 +93,25 @@ function App() {
 
   const dashboard = rota === '/dashboard' || rota === '/'
   const eventos = rota === '/eventos'
+  const clientes = rota === '/clientes'
   const pdv = rota === '/pdv' || rota === '/venda-ingressos'
   const checkin = rota === '/checkin' || rota === '/check-in'
   const chatbot = rota === '/chatbot' || rota === '/sugestoes'
   const estabelecimento = rota === '/estabelecimento'
   const navegar = (destino: string) => { window.history.pushState({}, '', destino); setRota(destino) }
-  const tituloPagina = dashboard ? 'Dashboard' : pdv ? 'Venda de ingressos' : checkin ? 'Check-in' : estabelecimento ? 'Estabelecimento' : chatbot ? 'Sugestões' : 'Eventos'
+  const tituloPagina = dashboard ? 'Dashboard' : clientes ? 'Clientes' : pdv ? 'Venda de ingressos' : checkin ? 'Check-in' : estabelecimento ? 'Estabelecimento' : chatbot ? 'Sugestões' : 'Eventos'
   const nomeUsuario = sessao.usuario?.nome?.trim() || 'Marina Gestora'
   const cargoUsuario = sessao.usuario?.perfil === 'GESTOR' ? 'Gestora · Dona Bier' : 'Funcionário · Dona Bier'
   const inicialUsuario = nomeUsuario.split(' ').slice(0, 2).map((parte) => parte[0]).join('').toUpperCase()
   const itens = [
     { ativo: dashboard, destino: '/dashboard', titulo: 'Dashboard', icone: LayoutDashboard },
     { ativo: eventos, destino: '/eventos', titulo: 'Eventos', icone: CalendarDays },
+    { ativo: clientes, destino: '/clientes', titulo: 'Clientes', icone: Users },
     { ativo: pdv, destino: '/venda-ingressos', titulo: 'Venda de ingressos', icone: ShoppingCart },
     { ativo: checkin, destino: '/check-in', titulo: 'Check-in', icone: LogIn },
     { ativo: chatbot, destino: '/sugestoes', titulo: 'Sugestões', icone: MessageCircle },
   ] as const
+  const itensVisiveis = itens.filter(({ destino }) => destino !== '/clientes' || sessao.usuario?.perfil === 'GESTOR')
 
   return (
     <div className="min-h-screen bg-[#121214] text-[#FAFAFA]">
@@ -121,7 +125,7 @@ function App() {
         </button>
         <nav className="flex-1 space-y-1 px-3 pt-5">
           {!recolhida && <span className="mb-2 block px-3 text-[11px] font-semibold tracking-[0.12em] text-[#71717A]">OPERACIONAL</span>}
-          {itens.map(({ ativo, destino, titulo, icone: Icone }) => (
+          {itensVisiveis.map(({ ativo, destino, titulo, icone: Icone }) => (
             <button key={destino} type="button" title={recolhida ? titulo : undefined} onClick={() => navegar(destino)} className={`flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm transition ${ativo ? recolhida ? 'justify-center bg-[#F25C4D] text-white' : 'bg-[#F25C4D]/15 text-[#F25C4D]' : recolhida ? 'justify-center text-[#A1A1AA] hover:bg-[#222227]' : 'text-[#A1A1AA] hover:bg-[#222227] hover:text-[#FAFAFA]'}`}>
               <Icone size={20} />{!recolhida && <span>{titulo}</span>}
             </button>
@@ -152,13 +156,13 @@ function App() {
         </header>
         <div className="min-h-[calc(100vh-72px)] rounded-tl-3xl border-l border-t border-[#27272C] bg-[#121214] pb-24 md:pb-8">
           <div className="mx-auto max-w-[1600px] px-4 py-6 md:px-8 md:py-8">
-            {dashboard ? <Dashboard /> : pdv ? <Pdv /> : checkin ? <Checkin /> : estabelecimento ? <PaginaEstabelecimento /> : chatbot ? <Chatbot /> : <Eventos />}
+            {dashboard ? <Dashboard /> : clientes ? <Clientes /> : pdv ? <Pdv /> : checkin ? <Checkin /> : estabelecimento ? <PaginaEstabelecimento /> : chatbot ? <Chatbot /> : <Eventos />}
           </div>
         </div>
       </main>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-50 grid h-16 grid-cols-5 border-t border-[#27272C] bg-[#18181B] px-1 md:hidden">
-        {itens.map(({ ativo, destino, titulo, icone: Icone }) => (
+      <nav className="fixed bottom-0 left-0 right-0 z-50 grid h-16 grid-cols-6 border-t border-[#27272C] bg-[#18181B] px-1 md:hidden">
+        {itensVisiveis.map(({ ativo, destino, titulo, icone: Icone }) => (
           <button key={destino} type="button" title={titulo} onClick={() => navegar(destino)} className={`flex flex-col items-center justify-center gap-1 text-[10px] ${ativo ? 'text-[#F25C4D]' : 'text-[#71717A]'}`}><Icone size={20} /><span>{titulo === 'Venda de ingressos' ? 'Vendas' : titulo}</span></button>
         ))}
       </nav>
