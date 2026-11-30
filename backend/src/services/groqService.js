@@ -1,10 +1,5 @@
-import { GoogleGenAI } from '@google/genai';
-
-const MODELOS_GEMINI = [
-  'gemini-3.6-flash',
-  'gemini-3.5-flash',
-  'gemini-2.5-flash-lite',
-];
+const ENDPOINT_GROQ = 'https://api.groq.com/openai/v1/chat/completions';
+const MODELO_GROQ = 'openai/gpt-oss-20b';
 
 function extrairItens(valor, itens = []) {
   if (typeof valor === 'string' && valor.trim()) {
@@ -40,8 +35,12 @@ async function obterItensCardapio(prisma, estabelecimentoId) {
 }
 
 export async function getSugestao(mensagem, contexto = {}) {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) throw new Error('GEMINI_API_KEY não configurada.');
+  const apiKey = process.env.GROQ_API_KEY?.trim();
+  if (!apiKey) {
+    const erro = new Error('GROQ_API_KEY não configurada.');
+    erro.status = 503;
+    throw erro;
+  }
   const itens = await obterItensCardapio(contexto.prisma, contexto.estabelecimentoId);
   const cardapio = itens.length
     ? itens.map(({ nome, categoria }) => `- ${nome}${categoria ? ` (${categoria})` : ''}`).join('\n')
@@ -53,32 +52,49 @@ export async function getSugestao(mensagem, contexto = {}) {
     'Se o cardápio não tiver itens adequados ao pedido, diga isso claramente e peça outra preferência.',
     `Cardápio disponível:\n${cardapio}`,
   ].join('\n\n');
-  const cliente = new GoogleGenAI({
-    apiKey,
-    httpOptions: { timeout: 30_000 },
-  });
-  let ultimoErro;
   let resposta;
-  for (const modelo of MODELOS_GEMINI) {
-    try {
-      resposta = await cliente.models.generateContent({
-        model: modelo,
-        contents: mensagem,
-        config: { systemInstruction: systemPrompt, temperature: 0.7 },
-      });
-      break;
-    } catch (erro) {
-      ultimoErro = erro;
-    }
-  }
-  if (!resposta) {
-    const detalhe = ultimoErro instanceof Error ? ultimoErro.message : String(ultimoErro);
-    const erro = new Error(`Não foi possível consultar a API Gemini: ${detalhe}`);
-    const codigo = ultimoErro?.status ?? ultimoErro?.code;
-    if (Number.isInteger(codigo) && codigo >= 400 && codigo < 600) erro.status = codigo;
+  try {
+    resposta = await fetch(ENDPOINT_GROQ, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: MODELO_GROQ,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: mensagem },
+        ],
+        temperature: 0.7,
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+  } catch {
+    const erro = new Error('Não foi possível conectar à API Groq.');
+    erro.status = 503;
     throw erro;
   }
-  const conteudo = resposta.text;
-  if (typeof conteudo !== 'string' || !conteudo.trim()) throw new Error('A API Gemini não retornou uma sugestão.');
+
+  if (!resposta.ok) {
+    const erro = new Error(`A API Groq respondeu com status ${resposta.status}.`);
+    erro.status = resposta.status === 429 ? 429 : 503;
+    throw erro;
+  }
+
+  let resultado;
+  try {
+    resultado = await resposta.json();
+  } catch {
+    const erro = new Error('A API Groq retornou uma resposta inválida.');
+    erro.status = 503;
+    throw erro;
+  }
+  const conteudo = resultado.choices?.[0]?.message?.content;
+  if (typeof conteudo !== 'string' || !conteudo.trim()) {
+    const erro = new Error('A API Groq não retornou uma sugestão.');
+    erro.status = 503;
+    throw erro;
+  }
   return conteudo.trim();
 }

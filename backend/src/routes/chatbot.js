@@ -1,7 +1,7 @@
 import express from 'express';
 import { z } from 'zod';
 import { validar } from '../middlewares/validacao.js';
-import { getSugestao } from '../services/geminiService.js';
+import { getSugestao } from '../services/groqService.js';
 
 const esquemaChatbot = z.object({
   corpo: z.object({ mensagem: z.string().trim().min(1).max(2000) }).strict(),

@@ -4,6 +4,7 @@ const baseApi = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000')
   .replace(/\/+$/, '')
   .replace(/\/v1$/, '')
 const enderecoApi = `${baseApi}/v1`
+const baseRequisicoesApi = import.meta.env.DEV ? '/api' : enderecoApi
 
 type EventoApi = Omit<Evento, 'esgotado'> & {
   esgotado?: boolean
@@ -18,7 +19,7 @@ function normalizarEvento(evento: EventoApi): Evento {
   }
 }
 
-async function requisicaoApi<T>(rota: string, opcoes: RequestInit = {}, base = enderecoApi): Promise<T> {
+async function requisicaoApi<T>(rota: string, opcoes: RequestInit = {}, base = baseRequisicoesApi): Promise<T> {
   const sessao = sessionStorage.getItem('sessao')
   const token = sessao ? (JSON.parse(sessao) as { token?: string }).token : undefined
   const resposta = await fetch(`${base}${rota}`, {
@@ -52,7 +53,7 @@ async function requisicaoApi<T>(rota: string, opcoes: RequestInit = {}, base = e
         window.location.replace('/login')
       }
     }
-    const erro = new Error(corpo.mensagem ?? 'NÃ£o foi possÃ­vel concluir a operaÃ§Ã£o.') as Error & { status?: number }
+    const erro = new Error(corpo.mensagem ?? 'Não foi possível concluir a operação.') as Error & { status?: number }
     erro.status = resposta.status
     ;(erro as Error & { detalhes?: unknown }).detalhes = (corpo as { detalhes?: unknown }).detalhes
     throw erro
@@ -63,7 +64,7 @@ async function requisicaoApi<T>(rota: string, opcoes: RequestInit = {}, base = e
 async function requisicaoPublica<T>(rota: string, opcoes: RequestInit = {}): Promise<T> {
   let resposta: Response
   try {
-    resposta = await fetch(`${enderecoApi}${rota}`, {
+    resposta = await fetch(`${baseRequisicoesApi}${rota}`, {
       ...opcoes,
       headers: {
         'Content-Type': 'application/json',
@@ -249,7 +250,7 @@ export function enviarMensagemChatbot(mensagem: string): Promise<{ resposta: str
   return requisicaoApi<{ resposta: string }>('/chatbot', {
     method: 'POST',
     body: JSON.stringify({ mensagem }),
-  }, import.meta.env.DEV ? '/api' : enderecoApi)
+  })
 }
 
 export function entrar(email: string, senha: string): Promise<{ token: string; usuario: UsuarioAutenticado }> {
@@ -272,13 +273,13 @@ export function cadastrarCasa(dados: Record<string, string>): Promise<{ estabele
 async function requisicaoAutenticacao<T>(rota: string, dados: Record<string, string>): Promise<T> {
   let resposta: Response
   try {
-    resposta = await fetch(`${enderecoApi}${rota}`, {
+    resposta = await fetch(`${baseRequisicoesApi}${rota}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(dados),
     })
   } catch {
-    throw new Error('NÃ£o foi possÃ­vel conectar Ã  API. Verifique se o backend estÃ¡ em execuÃ§Ã£o e se o frontend estÃ¡ em http://localhost:5563.')
+    throw new Error('Não foi possível conectar à API. Verifique se o backend está em execução e se o frontend está em http://localhost:5563.')
   }
 
   const tipoConteudo = resposta.headers.get('content-type') ?? ''
@@ -293,6 +294,6 @@ async function requisicaoAutenticacao<T>(rota: string, dados: Record<string, str
   } catch {
     throw new Error('A API de autenticação informou conteúdo JSON inválido.')
   }
-  if (!resposta.ok) throw new Error(corpo.mensagem ?? 'NÃ£o foi possÃ­vel concluir a operaÃ§Ã£o.')
+  if (!resposta.ok) throw new Error(corpo.mensagem ?? 'Não foi possível concluir a operação.')
   return corpo
 }
