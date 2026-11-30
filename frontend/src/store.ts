@@ -30,9 +30,19 @@ const fatiaIngressos = createSlice({
 
 type EstadoAutenticacao = { token: string | null; usuario: UsuarioAutenticado | null }
 const sessaoSalva = sessionStorage.getItem('sessao')
-const estadoAutenticacaoInicial: EstadoAutenticacao = sessaoSalva
-  ? JSON.parse(sessaoSalva) as EstadoAutenticacao
-  : { token: null, usuario: null }
+let estadoAutenticacaoInicial: EstadoAutenticacao = { token: null, usuario: null }
+if (sessaoSalva) {
+  try {
+    const sessao = JSON.parse(sessaoSalva) as Partial<EstadoAutenticacao>
+    if (typeof sessao.token === 'string' && sessao.usuario && typeof sessao.usuario.nome === 'string') {
+      estadoAutenticacaoInicial = sessao as EstadoAutenticacao
+    } else {
+      sessionStorage.removeItem('sessao')
+    }
+  } catch {
+    sessionStorage.removeItem('sessao')
+  }
+}
 const fatiaAutenticacao = createSlice({
   name: 'autenticacao',
   initialState: estadoAutenticacaoInicial,

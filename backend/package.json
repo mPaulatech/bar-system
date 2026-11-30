@@ -9,13 +9,15 @@
   },
   "scripts": {
     "dev": "node --watch --env-file=.env src/servidor.js",
-    "start": "node --env-file=.env src/servidor.js",
+    "start": "prisma migrate deploy && node src/servidor.js",
+    "seed": "node prisma/seed.js",
     "test": "node --test"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@google/genai": "^2.32.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "bcryptjs": "^3.0.3",

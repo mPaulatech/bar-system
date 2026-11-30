@@ -1,6 +1,9 @@
-import type { ClienteParaVenda, DadosCompraPublica, DadosEstabelecimento, DadosEvento, DadosTipoIngresso, DadosVenda, Estabelecimento, EstabelecimentoPublico, Evento, EventoPublico, LoteIngressoPublico, RespostaCheckin, RespostaCompraPublica, RespostaEventos, RespostaListaCheckin, RespostaVenda, TipoIngresso, UsuarioAutenticado } from '../tipos'
+import type { Cliente, ClienteParaVenda, DadosCompraPublica, DadosEstabelecimento, DadosEvento, DadosTipoIngresso, DadosVenda, Estabelecimento, EstabelecimentoPublico, Evento, EventoPublico, IndicadoresDashboard, LoteIngressoPublico, RespostaCheckin, RespostaCompraPublica, RespostaEventos, RespostaListaCheckin, RespostaListaClientes, RespostaVenda, ResultadoImportacaoConsumo, ResumoConsumoEvento, TipoIngresso, UsuarioAutenticado } from '../tipos'
 
-const enderecoApi = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/v1'
+const baseApi = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000')
+  .replace(/\/+$/, '')
+  .replace(/\/v1$/, '')
+const enderecoApi = `${baseApi}/v1`
 
 type EventoApi = Omit<Evento, 'esgotado'> & {
   esgotado?: boolean
@@ -15,10 +18,10 @@ function normalizarEvento(evento: EventoApi): Evento {
   }
 }
 
-async function requisicaoApi<T>(rota: string, opcoes: RequestInit = {}): Promise<T> {
+async function requisicaoApi<T>(rota: string, opcoes: RequestInit = {}, base = enderecoApi): Promise<T> {
   const sessao = sessionStorage.getItem('sessao')
   const token = sessao ? (JSON.parse(sessao) as { token?: string }).token : undefined
-  const resposta = await fetch(`${enderecoApi}${rota}`, {
+  const resposta = await fetch(`${base}${rota}`, {
     ...opcoes,
     headers: {
       'Content-Type': 'application/json',
@@ -43,6 +46,12 @@ async function requisicaoApi<T>(rota: string, opcoes: RequestInit = {}): Promise
     throw erro
   }
   if (!resposta.ok) {
+    if (resposta.status === 401) {
+      sessionStorage.removeItem('sessao')
+      if (!window.location.pathname.startsWith('/publico') && window.location.pathname !== '/login') {
+        window.location.replace('/login')
+      }
+    }
     const erro = new Error(corpo.mensagem ?? 'NÃ£o foi possÃ­vel concluir a operaÃ§Ã£o.') as Error & { status?: number }
     erro.status = resposta.status
     ;(erro as Error & { detalhes?: unknown }).detalhes = (corpo as { detalhes?: unknown }).detalhes
@@ -88,6 +97,19 @@ async function requisicaoPublica<T>(rota: string, opcoes: RequestInit = {}): Pro
     throw erro
   }
   return corpo
+}
+
+export function listarClientes(pagina = 1, limite = 20, nome = ''): Promise<RespostaListaClientes> {
+  const consulta = new URLSearchParams({ pagina: String(pagina), limite: String(limite) })
+  if (nome.trim()) consulta.set('nome', nome.trim())
+  return requisicaoApi<RespostaListaClientes>(`/clientes?${consulta.toString()}`)
+}
+
+export function atualizarCliente(id: number, dados: { nome?: string; email?: string; anotacao?: string | null }): Promise<Cliente> {
+  return requisicaoApi<Cliente>(`/clientes/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(dados),
+  })
 }
 
 export function obterEstabelecimentoPublico(identificadorPublico: string): Promise<EstabelecimentoPublico> {
@@ -159,6 +181,55 @@ export function atualizarEstabelecimento(dados: DadosEstabelecimento): Promise<E
   })
 }
 
+/**
+ * Gera uma chave para autenticar o sistema de consumo externo.
+ * @returns A chave completa e o prefixo para identificação.
+ */
+export function gerarApiKeyEstabelecimento(): Promise<{ apiKey: string; apiKeyPrefixo: string }> {
+  return requisicaoApi('/estabelecimento/api-key', { method: 'POST' })
+}
+
+/**
+ * Envia um arquivo de vendas do bar para importação pelo gestor.
+ * @param arquivo Arquivo CSV ou JSON com até 1 MB.
+ * @returns Resultado das vendas importadas ou já existentes.
+ */
+export async function importarVendasConsumo(arquivo: File): Promise<ResultadoImportacaoConsumo> {
+  if (arquivo.size > 1024 * 1024) {
+    throw new Error('O arquivo deve ter no máximo 1 MB.')
+  }
+
+  const nomeArquivo = arquivo.name.toLowerCase()
+  const tipoConteudo = nomeArquivo.endsWith('.csv') || arquivo.type === 'text/csv'
+    ? 'text/csv'
+    : nomeArquivo.endsWith('.json') || arquivo.type === 'application/json'
+      ? 'application/json'
+      : null
+
+  if (!tipoConteudo) {
+    throw new Error('Selecione um arquivo CSV ou JSON.')
+  }
+
+  return requisicaoApi<ResultadoImportacaoConsumo>('/vendas-consumo/importacao', {
+    method: 'POST',
+    headers: { 'Content-Type': tipoConteudo },
+    body: await arquivo.text(),
+  })
+}
+
+/**
+ * Consulta o resumo do consumo e dos check-ins de um evento.
+ * @param eventoId Identificador do evento selecionado.
+ * @returns Indicadores de faturamento do bar e ticket médio.
+ */
+export function obterResumoConsumoEvento(eventoId: number): Promise<ResumoConsumoEvento> {
+  return requisicaoApi<ResumoConsumoEvento>(`/eventos/${eventoId}/consumo/resumo`)
+}
+
+export function obterIndicadoresDashboard(): Promise<IndicadoresDashboard> {
+  return requisicaoApi<IndicadoresDashboard>('/eventos/dashboard/indicadores')
+}
+
 export function realizarCheckin(eventoId: number, codigoIngresso: string): Promise<RespostaCheckin> {
   return requisicaoApi<RespostaCheckin>('/checkin', {
     method: 'POST',
@@ -172,6 +243,13 @@ export function listarPresentes(eventoId: number, pagina = 1, limite = 20): Prom
 
 export function listarAusentes(eventoId: number, pagina = 1, limite = 20): Promise<RespostaListaCheckin> {
   return requisicaoApi<RespostaListaCheckin>(`/checkin/ausentes?eventoId=${eventoId}&pagina=${pagina}&limite=${limite}`)
+}
+
+export function enviarMensagemChatbot(mensagem: string): Promise<{ resposta: string }> {
+  return requisicaoApi<{ resposta: string }>('/chatbot', {
+    method: 'POST',
+    body: JSON.stringify({ mensagem }),
+  }, import.meta.env.DEV ? '/api' : enderecoApi)
 }
 
 export function entrar(email: string, senha: string): Promise<{ token: string; usuario: UsuarioAutenticado }> {

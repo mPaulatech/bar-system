@@ -191,6 +191,28 @@ test('token de um estabelecimento não acessa funcionários de outro', async () 
   assert.equal(dados[0].estabelecimentoId, undefined);
 });
 
+test('token deixa de funcionar quando o usuário é desativado', async () => {
+  const prisma = new PrismaFake();
+  const aplicacao = criarAplicacao(configuracao, { prisma });
+  await requisitar(aplicacao, '/v1/autenticacao/registro-estabelecimento', json({
+    method: 'POST', body: registro('Um'),
+  }));
+  const login = await requisitar(aplicacao, '/v1/autenticacao/login', json({
+    method: 'POST',
+    body: { email: 'gestorum@example.com', senha: 'Gestor@123456' },
+  }));
+  const { token } = await login.json();
+
+  const usuario = prisma.usuarios.find((item) => item.email === 'gestorum@example.com');
+  usuario.ativo = false;
+
+  const resposta = await requisitar(aplicacao, '/v1/usuarios/funcionarios', {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  assert.equal(resposta.status, 401);
+  assert.match((await resposta.json()).mensagem, /desativado|revogada/i);
+});
+
 test('limitador de login ignora saúde, conta falhas e não conta sucessos', async () => {
   const prisma = new PrismaFake();
   const aplicacao = criarAplicacao({

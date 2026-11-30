@@ -63,6 +63,23 @@ export type ClienteParaVenda = {
   email: string
 }
 
+export type Cliente = {
+  id: number
+  nome: string
+  cpf: string
+  email: string | null
+  dataNascimento: string | null
+  anotacao: string | null
+}
+
+export type RespostaListaClientes = {
+  dados: Cliente[]
+  pagina: number
+  limite: number
+  total: number
+  totalPaginas: number
+}
+
 export type Venda = {
   id: number
   codigoIngresso: string
@@ -175,6 +192,41 @@ export type Estabelecimento = {
 }
 
 export type DadosEstabelecimento = Pick<Estabelecimento, 'nomeFantasia' | 'razaoSocial'>
+
+export type ResumoConsumoEvento = {
+  evento: Pick<Evento, 'id' | 'nome' | 'dataHora'>
+  faturamentoBar: string
+  presentesCheckin: number
+  ticketMedioGeral: string | null
+}
+
+export type IndicadoresDashboard = {
+  faturamentoTotal: string
+  taxaOcupacao: number
+  taxaCheckin: number
+  ticketMedioPresente: string
+  taxaEstorno: number
+}
+
+export type ResultadoImportacaoConsumo = {
+  total: number
+  criadas: number
+  repetidas: number
+  resultados: {
+    idTransacaoExterna: string
+    situacao: 'IMPORTADA' | 'JA_EXISTIA'
+    venda: {
+      id: number
+      idTransacaoExterna: string
+      valorTotal: string
+      dataHoraTransacao: string
+      eventoId: number | null
+      clienteId: number | null
+      itens: unknown
+      criadoEm: string
+    }
+  }[]
+}
 
 export type ResultadoCheckin = 'AUTORIZADO' | 'JA_UTILIZADO' | 'ESTORNADO' | 'EVENTO_INCORRETO' | 'EVENTO_INATIVO' | 'INGRESSO_INVALIDO'
 

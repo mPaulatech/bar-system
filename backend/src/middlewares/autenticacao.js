@@ -1,8 +1,8 @@
 import jwt from 'jsonwebtoken';
 import { erroHttp } from '../utilitarios/erro-http.js';
 
-export function autenticacao({ jwtSecret }) {
-  return (req, res, next) => {
+export function autenticacao({ jwtSecret, prisma }) {
+  return async (req, res, next) => {
     const cabecalho = req.get('authorization');
     const [tipo, token] = cabecalho?.split(' ') ?? [];
 
@@ -19,6 +19,21 @@ export function autenticacao({ jwtSecret }) {
         || (dados.perfil !== 'GESTOR' && dados.perfil !== 'FUNCIONARIO')
       ) {
         throw new Error('Payload inválido');
+      }
+      if (prisma?.usuario) {
+        const usuarioAtual = await prisma.usuario.findFirst({
+          where: {
+            id: dados.usuarioId,
+            estabelecimentoId: dados.estabelecimentoId,
+          },
+          select: { id: true, estabelecimentoId: true, perfil: true, ativo: true },
+        });
+        if (!usuarioAtual
+          || !usuarioAtual.ativo
+          || usuarioAtual.perfil !== dados.perfil
+          || usuarioAtual.estabelecimentoId !== dados.estabelecimentoId) {
+          return next(erroHttp(401, 'Usuário desativado ou sessão revogada.'));
+        }
       }
       req.usuario = {
         usuarioId: dados.usuarioId,

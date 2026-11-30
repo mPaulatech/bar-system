@@ -8,6 +8,7 @@ const selecaoCliente = {
   email: true,
   dataNascimento: true,
   telefone: true,
+  anotacao: true,
   criadoEm: true,
   atualizadoEm: true,
 };

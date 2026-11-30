@@ -1,4 +1,5 @@
 import { erroHttp } from '../../utilitarios/erro-http.js';
+import { Prisma } from '@prisma/client';
 
 const camposEvento = {
   id: true,
@@ -76,6 +77,66 @@ export async function listarEventosAtivos(prisma, estabelecimentoId) {
   return eventos.filter((evento) => (
     new Date(evento.dataHora).getTime() + evento.duracaoHoras * 60 * 60 * 1000 >= agora
   )).map(comEsgotado);
+}
+
+export async function obterIndicadoresDashboard(prisma, estabelecimentoId) {
+  const [
+    ingressos,
+    consumo,
+    vendidosConfirmados,
+    presentes,
+    vendasTotais,
+    vendasEstornadas,
+    ingressosRestantes,
+  ] = await Promise.all([
+    prisma.vendaIngresso.aggregate({
+      where: { estabelecimentoId, statusVenda: 'CONFIRMADA' },
+      _sum: { valorPago: true },
+    }),
+    prisma.vendaConsumoApi.aggregate({
+      where: { estabelecimentoId },
+      _sum: { valorTotal: true },
+    }),
+    prisma.vendaIngresso.count({
+      where: { estabelecimentoId, statusVenda: 'CONFIRMADA' },
+    }),
+    prisma.vendaIngresso.count({
+      where: { estabelecimentoId, statusVenda: 'CONFIRMADA', statusCheckin: 'UTILIZADO' },
+    }),
+    prisma.vendaIngresso.count({ where: { estabelecimentoId } }),
+    prisma.vendaIngresso.count({
+      where: { estabelecimentoId, statusVenda: 'ESTORNADA' },
+    }),
+    prisma.ingressoTipo.aggregate({
+      where: { estabelecimentoId },
+      _sum: { quantidadeDisponivel: true },
+    }),
+  ]);
+
+  const receitaIngressos = ingressos._sum.valorPago ?? new Prisma.Decimal(0);
+  const faturamentoBar = consumo._sum.valorTotal ?? new Prisma.Decimal(0);
+  const faturamentoTotal = receitaIngressos.add(faturamentoBar);
+  const capacidadeEstimada = (ingressosRestantes._sum.quantidadeDisponivel ?? 0) + vendidosConfirmados;
+  const taxaOcupacao = capacidadeEstimada > 0
+    ? vendidosConfirmados / capacidadeEstimada * 100
+    : 0;
+  const taxaCheckin = vendidosConfirmados > 0
+    ? presentes / vendidosConfirmados * 100
+    : 0;
+  const ticketMedioPresente = presentes > 0
+    ? faturamentoBar.div(presentes).toDecimalPlaces(2)
+    : new Prisma.Decimal(0);
+  const taxaEstorno = vendasTotais > 0
+    ? vendasEstornadas / vendasTotais * 100
+    : 0;
+
+  return {
+    faturamentoTotal: faturamentoTotal.toFixed(2),
+    taxaOcupacao: Number(taxaOcupacao.toFixed(2)),
+    taxaCheckin: Number(taxaCheckin.toFixed(2)),
+    ticketMedioPresente: ticketMedioPresente.toFixed(2),
+    taxaEstorno: Number(taxaEstorno.toFixed(2)),
+  };
 }
 
 export async function obterEvento(prisma, estabelecimentoId, id) {
