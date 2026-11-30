@@ -156,7 +156,7 @@ function App() {
         </header>
         <div className="min-h-[calc(100vh-72px)] rounded-tl-3xl border-l border-t border-[#27272C] bg-[#121214] pb-24 md:pb-8">
           <div className="mx-auto max-w-[1600px] px-4 py-6 md:px-8 md:py-8">
-            {dashboard ? <Dashboard /> : clientes ? <Clientes /> : pdv ? <Pdv /> : checkin ? <Checkin /> : estabelecimento ? <PaginaEstabelecimento /> : chatbot ? <Chatbot /> : <Eventos />}
+            {dashboard ? <Dashboard /> : clientes ? (sessao.usuario?.perfil === 'GESTOR' ? <Clientes /> : <Dashboard />) : pdv ? <Pdv /> : checkin ? <Checkin /> : estabelecimento ? <PaginaEstabelecimento /> : chatbot ? <Chatbot /> : <Eventos />}
           </div>
         </div>
       </main>

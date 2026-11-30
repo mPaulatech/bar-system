@@ -11,7 +11,11 @@ e usam o `estabelecimentoId` presente no token.
 | GET | `/v1/clientes` | GESTOR | — | `{ dados, pagina, limite, total, totalPaginas }` |
 | GET | `/v1/clientes/cpf/:cpf` | GESTOR, FUNCIONARIO | — | `{ id, nome, cpf, email }` para venda |
 | GET | `/v1/clientes/:id` | GESTOR | — | Cliente encontrado |
-| PATCH | `/v1/clientes/:id` | GESTOR | `{ "nome": "...", "email": "..." }` | Cliente atualizado |
+| PATCH | `/v1/clientes/:id` | GESTOR | `{ "nome": "...", "email": "...", "anotacao": "..." }` | Cliente atualizado |
+
+A anotação é interna, opcional e limitada a 2000 caracteres; envie `null`
+para removê-la. A rota de listagem e a edição de clientes estão disponíveis
+somente para gestores.
 
 ## Vendas de ingressos
 

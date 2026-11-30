@@ -26,6 +26,7 @@ class PrismaFake {
           atualizadoEm: new Date(),
           dataNascimento: null,
           telefone: null,
+          anotacao: null,
           ...data,
         };
         this.clientes.push(cliente);
@@ -118,9 +119,12 @@ test('cadastra, consulta, lista, atualiza e isola clientes', async () => {
 
   const atualizacao = await requisitar(aplicacao, `/v1/clientes/${cliente.id}`, 'PATCH', {
     nome: 'Ana Atualizada',
+    anotacao: 'Prefere mesa próxima ao palco',
   });
   assert.equal(atualizacao.status, 200);
-  assert.equal((await atualizacao.json()).nome, 'Ana Atualizada');
+  const clienteAtualizado = await atualizacao.json();
+  assert.equal(clienteAtualizado.nome, 'Ana Atualizada');
+  assert.equal(clienteAtualizado.anotacao, 'Prefere mesa próxima ao palco');
 
   const outroEstabelecimento = await requisitar(
     aplicacao, `/v1/clientes/${cliente.id}`, 'GET', undefined, 2,
@@ -190,7 +194,7 @@ test('funcionário consulta CPF, mas não lista nem atualiza clientes', async ()
     aplicacao,
     `/v1/clientes/${cliente.id}`,
     'PATCH',
-    { nome: 'Nome alterado' },
+    { anotacao: 'Anotação não autorizada' },
     1,
     'FUNCIONARIO',
   );

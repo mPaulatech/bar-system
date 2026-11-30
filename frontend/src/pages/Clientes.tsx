@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ChevronLeft, ChevronRight, LoaderCircle, Search, Users } from 'lucide-react'
-import { listarClientes } from '../servicos'
+import { ChevronLeft, ChevronRight, LoaderCircle, MessageSquareText, Search, Users, X } from 'lucide-react'
+import { atualizarCliente, listarClientes } from '../servicos'
 import type { Cliente } from '../tipos'
 
 const limitePorPagina = 20
@@ -17,6 +17,10 @@ function Clientes() {
   const [totalPaginas, setTotalPaginas] = useState(0)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
+  const [clienteSelecionado, setClienteSelecionado] = useState<Cliente | null>(null)
+  const [anotacao, setAnotacao] = useState('')
+  const [salvando, setSalvando] = useState(false)
+  const [erroAnotacao, setErroAnotacao] = useState('')
 
   useEffect(() => {
     let ativa = true
@@ -46,6 +50,31 @@ function Clientes() {
     evento.preventDefault()
     setPagina(1)
     setFiltro(termo.trim())
+  }
+
+  const abrirAnotacao = (cliente: Cliente) => {
+    setClienteSelecionado(cliente)
+    setAnotacao(cliente.anotacao ?? '')
+    setErroAnotacao('')
+  }
+
+  const salvarAnotacao = async (evento: FormEvent) => {
+    evento.preventDefault()
+    if (!clienteSelecionado) return
+
+    setSalvando(true)
+    setErroAnotacao('')
+    try {
+      const atualizada = await atualizarCliente(clienteSelecionado.id, {
+        anotacao: anotacao.trim() || null,
+      })
+      setClientes((atuais) => atuais.map((cliente) => cliente.id === atualizada.id ? atualizada : cliente))
+      setClienteSelecionado(null)
+    } catch (falha) {
+      setErroAnotacao(falha instanceof Error ? falha.message : 'Não foi possível salvar a anotação.')
+    } finally {
+      setSalvando(false)
+    }
   }
 
   return (
@@ -88,6 +117,7 @@ function Clientes() {
                   <th className="px-3 py-3 font-medium">E-mail</th>
                   <th className="px-3 py-3 font-medium">Nascimento</th>
                   <th className="px-3 py-3 font-medium">Cadastro</th>
+                  <th className="px-3 py-3 font-medium">Anotações</th>
                 </tr>
               </thead>
               <tbody>
@@ -101,6 +131,12 @@ function Clientes() {
                       <td className="px-3 py-4 text-[#A1A1AA]">{cliente.email || 'Não informado'}</td>
                       <td className="px-3 py-4 text-[#A1A1AA]">{formatarData(cliente.dataNascimento)}</td>
                       <td className="px-3 py-4 text-[#A1A1AA]">#{cliente.id}</td>
+                      <td className="px-3 py-4">
+                        <button type="button" onClick={() => abrirAnotacao(cliente)} className="flex items-center gap-2 rounded-lg border border-[#2E2E34] px-3 py-2 text-xs text-[#FAFAFA] hover:border-[#F25C4D]/60 hover:text-[#F25C4D]" title={cliente.anotacao ? 'Editar anotação' : 'Adicionar anotação'}>
+                          <MessageSquareText size={15} />
+                          {cliente.anotacao ? 'Ver anotação' : 'Adicionar'}
+                        </button>
+                      </td>
                     </tr>
                   )
                 })}
@@ -119,6 +155,40 @@ function Clientes() {
           </div>
         )}
       </section>
+
+      {clienteSelecionado && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-anotacao">
+          <form onSubmit={salvarAnotacao} className="w-full max-w-lg rounded-2xl border border-[#2E2E34] bg-[#1A1A1E] p-5 shadow-2xl">
+            <div className="mb-4 flex items-start justify-between gap-4">
+              <div>
+                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#71717A]">Anotação do cliente</p>
+                <h2 id="titulo-anotacao" className="text-lg font-semibold text-[#FAFAFA]">{clienteSelecionado.nome}</h2>
+              </div>
+              <button type="button" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#2E2E34] text-[#A1A1AA] hover:text-[#FAFAFA]" onClick={() => setClienteSelecionado(null)} aria-label="Fechar">
+                <X size={17} />
+              </button>
+            </div>
+
+            {erroAnotacao && <p className="mb-3 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-300" role="alert">{erroAnotacao}</p>}
+            <label className="block">
+              <span className="mb-2 block text-sm text-[#A1A1AA]">Observação interna</span>
+              <textarea
+                className="min-h-36 w-full resize-y rounded-xl border border-[#2E2E34] bg-[#222227] px-3 py-3 text-sm text-[#FAFAFA] outline-none focus:border-[#F25C4D]"
+                value={anotacao}
+                onChange={(evento) => setAnotacao(evento.target.value)}
+                maxLength={2000}
+                placeholder="Ex.: Prefere atendimento próximo ao balcão..."
+              />
+            </label>
+            <div className="mt-4 flex justify-end gap-2">
+              <button type="button" className="h-10 rounded-xl border border-[#2E2E34] px-4 text-sm text-[#A1A1AA] hover:text-[#FAFAFA]" onClick={() => setClienteSelecionado(null)} disabled={salvando}>Cancelar</button>
+              <button type="submit" className="h-10 rounded-xl bg-[#F25C4D] px-4 text-sm font-semibold text-white disabled:opacity-60" disabled={salvando}>
+                {salvando ? 'Salvando...' : 'Salvar anotação'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </section>
   )
 }

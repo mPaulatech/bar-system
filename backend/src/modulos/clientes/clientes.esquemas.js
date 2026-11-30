@@ -60,6 +60,7 @@ export const esquemaAtualizarCliente = z.object({
   corpo: z.object({
     nome: esquemaNome.optional(),
     email: esquemaEmail.optional(),
+    anotacao: z.string().trim().max(2000, 'A anotação pode ter no máximo 2000 caracteres.').nullable().optional(),
   }).strict().refine(
     (dados) => Object.keys(dados).length > 0,
     'Informe ao menos um campo para alterar.',

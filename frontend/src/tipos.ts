@@ -69,6 +69,7 @@ export type Cliente = {
   cpf: string
   email: string | null
   dataNascimento: string | null
+  anotacao: string | null
 }
 
 export type RespostaListaClientes = {
