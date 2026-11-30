@@ -5,6 +5,7 @@ import {
   listarEventos,
   listarEventosAtivos,
   obterEvento,
+  obterIndicadoresDashboard,
 } from './eventos.servico.js';
 import { obterResumoConsumoEvento } from '../vendas-consumo/vendas-consumo.servico.js';
 
@@ -18,6 +19,9 @@ export function criarControladorEventos({ prisma }) {
     },
     ativos: async (req, res) => {
       res.json(await listarEventosAtivos(prisma, req.usuario.estabelecimentoId));
+    },
+    indicadoresDashboard: async (req, res) => {
+      res.json(await obterIndicadoresDashboard(prisma, req.usuario.estabelecimentoId));
     },
     obter: async (req, res) => {
       res.json(await obterEvento(prisma, req.usuario.estabelecimentoId, req.params.id));

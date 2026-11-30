@@ -164,65 +164,65 @@ function Publico({ identificadorPublico }: PropriedadesPublico) {
   const valorTotal = loteSelecionado ? Number(loteSelecionado.preco) * quantidade : 0
 
   return (
-    <main className="publico-pagina">
-      <div className="publico-cabecalho">
-        <span className="marca-simbolo"><Headphones size={27} /></span>
-        <span className="marca-texto"><strong>BACKSTAGE</strong><span>GESTÃO DE EVENTOS</span></span>
+    <main className="min-h-screen bg-[#121214] px-4 py-8 text-[#FAFAFA]">
+      <div className="mx-auto mb-6 flex max-w-2xl items-center justify-center gap-3">
+        <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#F25C4D] text-white"><Headphones size={24} /></span>
+        <span><strong className="block text-base">BACKSTAGE</strong><span className="block text-xs text-[#71717A]">GESTÃO DE EVENTOS</span></span>
       </div>
-      <section className="painel publico-painel">
-        {carregandoAtual && <div className="publico-estado" role="status"><LoaderCircle className="girando" size={23} /><span>Carregando os dados do estabelecimento...</span></div>}
-        {!carregandoAtual && mensagemErro && <p className="mensagem-erro" role="alert">{mensagemErro}</p>}
+      <section className="mx-auto max-w-2xl rounded-2xl border border-[#27272C] bg-[#1A1A1E] p-5 md:p-8">
+        {carregandoAtual && <div className="flex min-h-32 items-center justify-center gap-3 text-sm text-[#A1A1AA]" role="status"><LoaderCircle className="animate-spin" size={23} /><span>Carregando os dados do estabelecimento...</span></div>}
+        {!carregandoAtual && mensagemErro && <p className="rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-300" role="alert">{mensagemErro}</p>}
         {!carregandoAtual && !mensagemErro && estabelecimento && (
-          <div className="publico-conteudo">
-            <span className="sobretitulo">ESTABELECIMENTO</span>
-            <h1>{estabelecimento.nomeFantasia}</h1>
-            <section className="publico-secao" aria-labelledby="eventos-titulo">
-              <div className="publico-secao-cabecalho">
-                <span className="sobretitulo">PROGRAMAÇÃO</span>
-                <h2 id="eventos-titulo">Escolha seu evento</h2>
+          <div>
+            <p className="text-xs font-semibold tracking-[0.16em] text-[#71717A]">ESTABELECIMENTO</p>
+            <h1 className="mt-2 text-3xl font-bold text-[#FAFAFA]">{estabelecimento.nomeFantasia}</h1>
+            <section className="mt-6" aria-labelledby="eventos-titulo">
+              <div className="mb-3">
+                <p className="text-xs text-[#71717A]">PROGRAMAÇÃO</p>
+                <h2 className="mt-1 text-xl font-semibold text-[#FAFAFA]" id="eventos-titulo">Escolha seu evento</h2>
               </div>
-              {eventos.length === 0 && <p className="publico-vazio">Nenhum evento disponível no momento.</p>}
-              <div className="publico-eventos">
+              {eventos.length === 0 && <p className="rounded-xl border border-[#27272C] bg-[#222227] p-4 text-sm text-[#71717A]">Nenhum evento disponível no momento.</p>}
+              <div className="grid gap-3">
                 {eventos.map((evento) => (
                   <button
-                    className={`publico-evento ${eventoSelecionado?.id === evento.id ? 'selecionado' : ''}`}
+                    className={`rounded-xl border p-4 text-left ${eventoSelecionado?.id === evento.id ? 'border-[#F25C4D] bg-[#F25C4D]/15' : 'border-[#27272C] bg-[#222227]'}`}
                     key={evento.id}
                     type="button"
                     onClick={() => selecionarEvento(evento)}
                   >
-                    <span className="publico-evento-genero">{evento.generoMusical}</span>
-                    <strong>{evento.nome}</strong>
-                    <span className="publico-evento-detalhe"><CalendarDays size={14} />{formatarData(evento.dataHora)}</span>
-                    <span className="publico-evento-detalhe"><Clock3 size={14} />{evento.duracaoHoras} horas de duração</span>
-                    {evento.atracoes && <span className="publico-evento-atracoes">{evento.atracoes}</span>}
+                    <span className="block text-xs text-[#F25C4D]">{evento.generoMusical}</span>
+                    <strong className="mt-1 block text-[#FAFAFA]">{evento.nome}</strong>
+                    <span className="mt-2 flex items-center gap-2 text-xs text-[#A1A1AA]"><CalendarDays size={14} />{formatarData(evento.dataHora)}</span>
+                    <span className="mt-1 flex items-center gap-2 text-xs text-[#A1A1AA]"><Clock3 size={14} />{evento.duracaoHoras} horas de duração</span>
+                    {evento.atracoes && <span className="mt-2 block text-xs text-[#71717A]">{evento.atracoes}</span>}
                   </button>
                 ))}
               </div>
             </section>
             {eventoSelecionado && (
-              <section className="publico-secao" aria-labelledby="lotes-titulo">
-                <div className="publico-secao-cabecalho">
-                  <span className="sobretitulo">INGRESSOS</span>
-                  <h2 id="lotes-titulo">Lotes disponíveis</h2>
+              <section className="mt-6" aria-labelledby="lotes-titulo">
+                <div className="mb-3">
+                  <p className="text-xs text-[#71717A]">INGRESSOS</p>
+                  <h2 className="mt-1 text-xl font-semibold text-[#FAFAFA]" id="lotes-titulo">Lotes disponíveis</h2>
                 </div>
-                {carregandoLotes && <div className="publico-estado menor" role="status"><LoaderCircle className="girando" size={18} /><span>Carregando lotes...</span></div>}
-                {!carregandoLotes && erroLotes && <p className="mensagem-erro" role="alert">{erroLotes}</p>}
-                {!carregandoLotes && !erroLotes && lotes.length === 0 && <p className="publico-vazio">Nenhum lote disponível para este evento.</p>}
+                {carregandoLotes && <div className="flex items-center gap-2 text-sm text-[#71717A]" role="status"><LoaderCircle className="animate-spin" size={18} /><span>Carregando lotes...</span></div>}
+                {!carregandoLotes && erroLotes && <p className="rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-300" role="alert">{erroLotes}</p>}
+                {!carregandoLotes && !erroLotes && lotes.length === 0 && <p className="rounded-xl border border-[#27272C] bg-[#222227] p-4 text-sm text-[#71717A]">Nenhum lote disponível para este evento.</p>}
                 {!carregandoLotes && !erroLotes && lotes.length > 0 && (
-                  <div className="publico-lotes">
+                  <div className="grid gap-3">
                     {lotes.map((lote) => (
                       <button
-                        className={`publico-lote ${loteSelecionado?.id === lote.id ? 'selecionado' : ''}`}
+                        className={`flex items-center gap-3 rounded-xl border p-4 text-left ${loteSelecionado?.id === lote.id ? 'border-[#F25C4D] bg-[#F25C4D]/15' : 'border-[#27272C] bg-[#222227]'}`}
                         key={lote.id}
                         type="button"
                         onClick={() => selecionarLote(lote)}
                       >
-                        <span className="publico-lote-icone"><Ticket size={17} /></span>
-                        <div>
-                          <strong>{lote.nome}</strong>
-                          <span>{lote.quantidadeDisponivel} disponíveis</span>
+                        <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#F25C4D]/15 text-[#F25C4D]"><Ticket size={17} /></span>
+                        <div className="flex-1">
+                          <strong className="block text-sm text-[#FAFAFA]">{lote.nome}</strong>
+                          <span className="text-xs text-[#71717A]">{lote.quantidadeDisponivel} disponíveis</span>
                         </div>
-                        <b>{formatarPreco(lote.preco)}</b>
+                        <b className="text-sm text-[#FAFAFA]">{formatarPreco(lote.preco)}</b>
                       </button>
                     ))}
                   </div>
@@ -230,97 +230,99 @@ function Publico({ identificadorPublico }: PropriedadesPublico) {
               </section>
             )}
             {respostaCompra && eventoSelecionado && loteSelecionado ? (
-              <section className="publico-confirmacao" aria-live="polite">
-                <CheckCircle2 size={34} />
-                <span className="sobretitulo">COMPRA CONFIRMADA</span>
-                <h2>Seu pedido foi aprovado</h2>
-                <p className="publico-aviso-simulacao">Pagamento e envio de e-mail simulados para fins acadêmicos. Nenhuma mensagem foi enviada ao endereço informado.</p>
-                <div className="publico-confirmacao-resumo">
-                  <p><span>Evento</span><strong>{eventoSelecionado.nome}</strong></p>
+              <section className="mt-6 grid gap-4 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-5 text-center" aria-live="polite">
+                <CheckCircle2 className="mx-auto text-emerald-400" size={34} />
+                <p className="text-xs font-semibold tracking-[0.16em] text-emerald-400">COMPRA CONFIRMADA</p>
+                <h2 className="text-2xl font-bold text-[#FAFAFA]">Seu pedido foi aprovado</h2>
+                <p className="text-xs text-[#A1A1AA]">Pagamento e envio de e-mail simulados para fins acadêmicos.</p>
+                <div className="grid gap-2 text-left">
+                  <p className="flex justify-between gap-3 text-sm text-[#A1A1AA]"><span>Evento</span><strong className="text-right text-[#FAFAFA]">{eventoSelecionado.nome}</strong></p>
                   <p><span>Lote</span><strong>{loteSelecionado.nome}</strong></p>
                   <p><span>Quantidade</span><strong>{respostaCompra.quantidade}</strong></p>
                   <p><span>Total</span><strong>{formatarPreco(respostaCompra.valorTotal)}</strong></p>
                   <p><span>Compra</span><strong>#{respostaCompra.compraId}</strong></p>
                   <p><span>Pagamento</span><strong>{respostaCompra.statusPagamento}</strong></p>
                 </div>
-                <div className="publico-codigos">
-                  <span className="sobretitulo">CÓDIGOS DOS INGRESSOS</span>
-                  {respostaCompra.vendas.map((venda) => <strong key={venda.id}>{venda.codigoIngresso}</strong>)}
+                <div className="grid gap-2 border-t border-emerald-400/30 pt-4">
+                  <span className="text-xs text-emerald-400">CÓDIGOS DOS INGRESSOS</span>
+                  {respostaCompra.vendas.map((venda) => <strong className="rounded-lg bg-[#192B26] px-3 py-2 font-mono text-emerald-300" key={venda.id}>{venda.codigoIngresso}</strong>)}
                 </div>
-                <p className="publico-email-simulado">Envio transacional simulado: concluído.</p>
+                <p className="text-xs text-[#A1A1AA]">Envio transacional simulado: concluído.</p>
               </section>
             ) : loteSelecionado && eventoSelecionado && (
-              <form className="publico-secao publico-formulario" onSubmit={revisarPedido}>
-                <div className="publico-secao-cabecalho">
-                  <span className="sobretitulo">IDENTIFICAÇÃO</span>
-                  <h2>Dados do comprador</h2>
+              <form className="mt-6" onSubmit={revisarPedido}>
+                <div className="mb-3">
+                  <p className="text-xs text-[#71717A]">IDENTIFICAÇÃO</p>
+                  <h2 className="mt-1 text-xl font-semibold text-[#FAFAFA]">Dados do comprador</h2>
                 </div>
-                <div className="publico-campos">
-                  <label className="campo-modal">
+                <div className="grid gap-3 md:grid-cols-2">
+                  <label className="text-sm text-[#A1A1AA]">
                     Nome completo
-                    <input value={nome} onChange={(evento) => { setNome(evento.target.value); setRevisandoPedido(false) }} placeholder="Seu nome completo" required />
+                    <input className="mt-2 h-11 w-full rounded-xl border border-[#2E2E34] bg-[#222227] px-3 text-[#FAFAFA] outline-none focus:border-[#F25C4D]" value={nome} onChange={(evento) => { setNome(evento.target.value); setRevisandoPedido(false) }} placeholder="Seu nome completo" required />
                   </label>
-                  <label className="campo-modal">
+                  <label className="text-sm text-[#A1A1AA]">
                     CPF
-                    <input value={cpf} onChange={(evento) => { setCpf(mascararCpf(evento.target.value)); setRevisandoPedido(false) }} placeholder="000.000.000-00" inputMode="numeric" maxLength={14} required />
+                    <input className="mt-2 h-11 w-full rounded-xl border border-[#2E2E34] bg-[#222227] px-3 text-[#FAFAFA] outline-none focus:border-[#F25C4D]" value={cpf} onChange={(evento) => { setCpf(mascararCpf(evento.target.value)); setRevisandoPedido(false) }} placeholder="000.000.000-00" inputMode="numeric" maxLength={14} required />
                   </label>
-                  <label className="campo-modal">
+                  <label className="text-sm text-[#A1A1AA] md:col-span-2">
                     E-mail
-                    <input value={email} onChange={(evento) => { setEmail(evento.target.value); setRevisandoPedido(false) }} placeholder="voce@exemplo.com" type="email" required />
+                    <input className="mt-2 h-11 w-full rounded-xl border border-[#2E2E34] bg-[#222227] px-3 text-[#FAFAFA] outline-none focus:border-[#F25C4D]" value={email} onChange={(evento) => { setEmail(evento.target.value); setRevisandoPedido(false) }} placeholder="voce@exemplo.com" type="email" required />
                   </label>
-                  <label className="publico-consentimento">
-                    <input type="checkbox" checked={consentimentoMarketing} onChange={(evento) => setConsentimentoMarketing(evento.target.checked)} />
+                  <label className="flex items-start gap-2 text-xs text-[#A1A1AA] md:col-span-2">
+                    <input className="mt-0.5 accent-[#F25C4D]" type="checkbox" checked={consentimentoMarketing} onChange={(evento) => setConsentimentoMarketing(evento.target.checked)} />
                     <span>Quero receber novidades e ofertas deste estabelecimento.</span>
                   </label>
                 </div>
-                <div className="publico-resumo">
-                  <div className="publico-resumo-cabecalho">
-                    <span className="sobretitulo">RESUMO DO PEDIDO</span>
-                    <strong>{loteSelecionado.nome}</strong>
+                <div className="mt-5 rounded-xl border border-[#27272C] bg-[#222227] p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-[#71717A]">RESUMO DO PEDIDO</span>
+                    <strong className="text-sm text-[#FAFAFA]">{loteSelecionado.nome}</strong>
                   </div>
-                  <div className="publico-quantidade">
+                  <div className="mt-4 flex items-center gap-3 text-sm text-[#A1A1AA]">
                     <span>Quantidade</span>
-                    <div className="publico-controle-quantidade" aria-label="Quantidade de ingressos">
+                    <div className="flex items-center gap-1" aria-label="Quantidade de ingressos">
                       <button
                         type="button"
                         aria-label="Diminuir quantidade"
                         onClick={() => ajustarQuantidade(quantidade - 1)}
                         disabled={quantidade <= 1}
+                        className="grid h-8 w-8 place-items-center rounded-lg border border-[#2E2E34] bg-[#1A1A1E] disabled:opacity-40"
                       >
                         <Minus size={16} strokeWidth={2.5} />
                       </button>
-                      <span aria-live="polite">{quantidade}</span>
+                      <span className="grid h-8 w-8 place-items-center text-[#FAFAFA]" aria-live="polite">{quantidade}</span>
                       <button
                         type="button"
                         aria-label="Aumentar quantidade"
                         onClick={() => ajustarQuantidade(quantidade + 1)}
                         disabled={quantidade >= loteSelecionado.quantidadeDisponivel}
+                        className="grid h-8 w-8 place-items-center rounded-lg border border-[#2E2E34] bg-[#1A1A1E] disabled:opacity-40"
                       >
                         <Plus size={16} strokeWidth={2.5} />
                       </button>
                     </div>
                     <small>máx. {loteSelecionado.quantidadeDisponivel}</small>
                   </div>
-                  <div className="publico-resumo-linha"><span>Preço unitário</span><strong>{formatarPreco(loteSelecionado.preco)}</strong></div>
-                  <div className="publico-resumo-linha total"><span>Total</span><strong>{formatarPreco(String(valorTotal))}</strong></div>
+                  <div className="mt-4 flex justify-between text-sm text-[#A1A1AA]"><span>Preço unitário</span><strong className="text-[#FAFAFA]">{formatarPreco(loteSelecionado.preco)}</strong></div>
+                  <div className="mt-2 flex justify-between text-sm text-[#A1A1AA]"><span>Total</span><strong className="text-lg text-[#F25C4D]">{formatarPreco(String(valorTotal))}</strong></div>
                 </div>
-                {erro && <p className="mensagem-erro" role="alert">{erro}</p>}
-                <button className="botao-primario publico-continuar" type="submit">Continuar para revisão</button>
+                {erro && <p className="mt-4 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-300" role="alert">{erro}</p>}
+                <button className="mt-4 h-11 w-full rounded-xl bg-[#F25C4D] text-sm font-semibold text-white hover:bg-[#E04B3C]" type="submit">Continuar para revisão</button>
                 {revisandoPedido && (
-                  <div className="publico-revisao" role="status">
-                    <span className="sobretitulo">PEDIDO PRONTO PARA A PRÓXIMA ETAPA</span>
+                  <div className="mt-4 grid gap-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-4 text-sm text-[#A1A1AA]" role="status">
+                    <span className="text-xs text-emerald-400">PEDIDO PRONTO PARA A PRÓXIMA ETAPA</span>
                     <p><strong>{eventoSelecionado.nome}</strong> · {loteSelecionado.nome} · {quantidade} ingresso(s)</p>
                     <p>{nome.trim()} · {cpf} · {email.trim()}</p>
                     <strong>{formatarPreco(String(valorTotal))}</strong>
-                    <p className="publico-aviso-simulacao">Esta é uma simulação acadêmica de pagamento.</p>
-                    <label className="campo-modal">
+                    <p className="text-xs text-[#E7B864]">Esta é uma simulação acadêmica de pagamento.</p>
+                    <label className="text-sm text-[#A1A1AA]">
                       Resultado da simulação
-                      <select value={pagamentoSimulado} onChange={(evento) => setPagamentoSimulado(evento.target.value as 'APROVADO' | 'RECUSADO')}>
+                      <select className="mt-2 h-11 w-full rounded-xl border border-[#2E2E34] bg-[#222227] px-3 text-[#FAFAFA] outline-none focus:border-[#F25C4D]" value={pagamentoSimulado} onChange={(evento) => setPagamentoSimulado(evento.target.value as 'APROVADO' | 'RECUSADO')}>
                         <option value="APROVADO">Aprovado</option>
                         <option value="RECUSADO">Recusado (teste de falha)</option>
                       </select>
                     </label>
-                    <button className="botao-primario publico-continuar" type="button" onClick={confirmarPagamento} disabled={processandoPagamento}>
+                    <button className="h-11 rounded-xl bg-[#F25C4D] text-sm font-semibold text-white hover:bg-[#E04B3C] disabled:opacity-50" type="button" onClick={confirmarPagamento} disabled={processandoPagamento}>
                       {processandoPagamento ? 'Processando simulação...' : 'Confirmar pagamento simulado'}
                     </button>
                   </div>

@@ -200,6 +200,7 @@ model Cliente {
   telefone          String?
   email             String?
   consentimentoMarketing Boolean @default(false) @map("consentimento_marketing")
+  anotacao          String?   @db.Text
   criadoEm          DateTime  @default(now()) @map("criado_em")
   atualizadoEm      DateTime  @updatedAt @map("atualizado_em")
 

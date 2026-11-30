@@ -1,7 +1,7 @@
-# Rotas administrativas da API
+# Rotas da API — administrativas e públicas
 
-Todas as rotas abaixo exigem `Authorization: Bearer <token>` e usam o
-`estabelecimentoId` presente no token.
+Todas as rotas administrativas abaixo exigem `Authorization: Bearer <token>`
+e usam o `estabelecimentoId` presente no token.
 
 ## Clientes
 
@@ -11,16 +11,36 @@ Todas as rotas abaixo exigem `Authorization: Bearer <token>` e usam o
 | GET | `/v1/clientes` | GESTOR | — | `{ dados, pagina, limite, total, totalPaginas }` |
 | GET | `/v1/clientes/cpf/:cpf` | GESTOR, FUNCIONARIO | — | `{ id, nome, cpf, email }` para venda |
 | GET | `/v1/clientes/:id` | GESTOR | — | Cliente encontrado |
-| PATCH | `/v1/clientes/:id` | GESTOR | `{ "nome": "...", "email": "..." }` | Cliente atualizado |
+| PATCH | `/v1/clientes/:id` | GESTOR | `{ "nome": "...", "email": "...", "anotacao": "..." }` | Cliente atualizado |
+
+A anotação é interna, opcional e limitada a 2000 caracteres; envie `null`
+para removê-la. A rota de listagem e a edição de clientes estão disponíveis
+somente para gestores.
 
 ## Vendas de ingressos
 
-`POST /v1/vendas-ingressos` continua disponível para `GESTOR` e
-`FUNCIONARIO`, mas exige `eventoId`, `ingressoTipoId`, `quantidade`,
-`formaPagamento`, `nomeCliente`, `cpf` e `emailCliente`. O CPF é normalizado,
-e o cliente existente é reutilizado somente quando nome e e-mail coincidem.
+| Método | URL | Perfil | Corpo | Resposta |
+|---|---|---|---|---|
+| POST | `/v1/vendas-ingressos` | GESTOR, FUNCIONARIO | `{ eventoId, ingressoTipoId, quantidade, formaPagamento, nomeCliente, cpf, emailCliente }` | Venda registrada |
 
-# Consulta pública de eventos e lotes
+O CPF é normalizado, e o cliente existente é reutilizado somente quando nome
+e e-mail coincidem.
+
+## Integração e importação de consumo
+
+| Método | URL | Perfil/autenticação | Corpo | Resposta |
+|---|---|---|---|---|
+| POST | `/v1/estabelecimento/api-key` | GESTOR com JWT | — | `{ apiKey, apiKeyPrefixo }`; a chave completa é exibida uma única vez |
+| POST | `/v1/integracoes/consumo` | API Key no cabeçalho `x-api-key` | `{ idTransacaoExterna, valorTotal, dataHoraTransacao, eventoId?, clienteId?, itens? }` | Venda registrada ou existente |
+| POST | `/v1/integracoes/consumo/lote` | API Key no cabeçalho `x-api-key` | `{ vendas: [...] }` | Resultado de cada venda |
+| POST | `/v1/vendas-consumo/importacao` | GESTOR com JWT | Arquivo `text/csv` ou JSON `{ vendas: [...] }` | `{ total, criadas, repetidas, resultados }` |
+| GET | `/v1/eventos/:id/consumo/resumo` | GESTOR com JWT | — | `{ evento, faturamentoBar, presentesCheckin, ticketMedioGeral }` |
+
+O estabelecimento das vendas recebidas por API Key é identificado pela própria
+chave; nunca envie `estabelecimentoId` no corpo. A importação pelo painel aceita
+arquivos de até 1 MB e desfaz o lote inteiro se alguma venda for inválida.
+
+## Consulta pública de eventos e lotes
 
 As rotas abaixo não exigem `Authorization`. O estabelecimento é localizado
 somente pelo `identificadorPublico` da URL.
@@ -32,10 +52,15 @@ somente pelo `identificadorPublico` da URL.
 | GET | `/v1/publico/estabelecimentos/:identificadorPublico/eventos/:eventoId/lotes` | Público | — | Lista de lotes disponíveis do evento |
 | POST | `/v1/publico/estabelecimentos/:identificadorPublico/compras` | Público | `{ eventoId, ingressoTipoId, quantidade, nome, cpf, email, chaveIdempotencia, pagamentoSimulado, consentimentoMarketing }` | Compra aprovada e ingressos criados; e-mail somente simulado |
 
-Exemplos:
+### Exemplos
+
+Listar eventos ativos do estabelecimento:
+
+```
+GET /v1/publico/estabelecimentos/dona-bier/eventos
+```
 
 ```json
-GET /v1/publico/estabelecimentos/dona-bier/eventos
 [
   {
     "id": 1,
@@ -48,8 +73,13 @@ GET /v1/publico/estabelecimentos/dona-bier/eventos
 ]
 ```
 
-```json
+Listar lotes disponíveis de um evento:
+
+```
 GET /v1/publico/estabelecimentos/dona-bier/eventos/1/lotes
+```
+
+```json
 [
   {
     "id": 10,
@@ -60,8 +90,13 @@ GET /v1/publico/estabelecimentos/dona-bier/eventos/1/lotes
 ]
 ```
 
-```json
+Realizar uma compra pública:
+
+```
 POST /v1/publico/estabelecimentos/dona-bier/compras
+```
+
+```json
 {
   "eventoId": 1,
   "ingressoTipoId": 10,
